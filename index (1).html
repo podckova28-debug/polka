@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ПОЛКА — AI-агент для продавцов Wildberries</title>
+<meta name="description" content="AI-агент прямо на странице Wildberries. Анализирует воронку, управляет рекламой, отвечает на отзывы, оптимизирует цены.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0D0D10;--bg2:#060608;--bg3:#141418;--bg4:#1A1A22;
+  --border:#1E1E26;--border2:#2A2A36;
+  --text:#F0F0F2;--muted:#686878;--dim:#44444E;
+  --accent:#FF5500;--accent2:#FF7733;--green:#00E676;--gold:#FFB300;--red:#FF3B5C;
+  --font:'JetBrains Mono','SF Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px;line-height:1.6;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--accent);color:#000}
+
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-icon{width:28px;height:28px;border-radius:7px;background:var(--accent);display:flex;align-items:center;justify-content:center}
+.nav-name{font-weight:700;font-size:14px;color:var(--accent);letter-spacing:.08em}
+.nav-links{display:flex;gap:24px}
+.nav-links a{font-size:11px;color:var(--muted);transition:color .15s}
+.nav-links a:hover{color:var(--text)}
+
+.hero{text-align:center;padding:80px 20px 60px;position:relative}
+.hero::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:600px;height:400px;background:radial-gradient(ellipse,rgba(255,85,0,.08) 0%,transparent 70%);pointer-events:none}
+.hero-badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 14px;border-radius:20px;border:1px solid var(--border2);color:var(--accent);margin-bottom:24px;background:rgba(255,85,0,.06)}
+.hero h1{font-size:40px;font-weight:700;line-height:1.2;margin-bottom:16px;max-width:700px;margin-left:auto;margin-right:auto}
+.hero h1 span{color:var(--accent)}
+.hero p{font-size:14px;color:var(--muted);max-width:520px;margin:0 auto 32px;line-height:1.7}
+.hero-cta{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#000;font-family:var(--font);font-size:13px;font-weight:700;padding:12px 28px;border-radius:8px;transition:all .15s;border:none;cursor:pointer}
+.hero-cta:hover{background:var(--accent2);transform:translateY(-1px)}
+.hero-sub{font-size:11px;color:var(--dim);margin-top:12px}
+
+.section{max-width:900px;margin:0 auto;padding:80px 20px}
+.section-label{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.section-title{font-size:26px;font-weight:700;margin-bottom:12px}
+.section-desc{font-size:13px;color:var(--muted);max-width:500px;margin-bottom:40px;line-height:1.7}
+
+.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.feat-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:24px 20px;transition:border-color .2s}
+.feat-card:hover{border-color:var(--border2)}
+.feat-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:18px}
+.feat-icon.orange{background:rgba(255,85,0,.12)}
+.feat-icon.green{background:rgba(0,230,118,.1)}
+.feat-icon.gold{background:rgba(255,179,0,.1)}
+.feat-card h3{font-size:13px;font-weight:700;margin-bottom:6px}
+.feat-card p{font-size:11px;color:var(--muted);line-height:1.6}
+
+.demo{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:80px 20px}
+.demo-inner{max-width:900px;margin:0 auto}
+.demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.demo-text h2{font-size:22px;font-weight:700;margin-bottom:12px}
+.demo-text p{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:20px}
+.demo-list{list-style:none}
+.demo-list li{font-size:12px;color:var(--text);padding:6px 0;display:flex;align-items:center;gap:8px}
+.demo-list li::before{content:'';width:6px;height:6px;border-radius:2px;background:var(--accent);flex-shrink:0}
+.demo-mockup{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:20px;font-size:11px;color:var(--muted);line-height:1.8}
+.demo-mockup .dm-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.dm-dot{width:24px;height:24px;border-radius:6px;background:var(--accent);display:flex;align-items:center;justify-content:center}
+.dm-title{font-weight:700;color:var(--text);font-size:12px}
+.dm-tag{font-size:9px;padding:2px 6px;border-radius:4px;background:rgba(255,85,0,.1);color:var(--accent)}
+.dm-msg{padding:10px 12px;border-radius:8px;margin-bottom:8px;font-size:11px;line-height:1.6}
+.dm-user{background:var(--bg4);color:var(--text);margin-left:40px;border:1px solid var(--border)}
+.dm-bot{background:var(--bg);color:var(--muted);border:1px solid var(--border)}
+.dm-bot span{color:var(--text)}
+.dm-action{display:inline-block;background:rgba(255,85,0,.08);border:1px solid rgba(255,85,0,.2);border-radius:6px;padding:6px 10px;font-size:10px;color:var(--accent);margin-top:4px}
+
+.pages{max-width:900px;margin:0 auto;padding:60px 20px}
+.pages-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.page-tag{font-size:10px;padding:5px 12px;border-radius:6px;border:1px solid var(--border);color:var(--muted);transition:all .15s}
+.page-tag:hover{border-color:var(--accent);color:var(--accent)}
+
+.pricing{max-width:900px;margin:0 auto;padding:80px 20px}
+.cards-wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:28px 22px;display:flex;flex-direction:column}
+.card.featured{border:2px solid var(--accent)}
+.card.gold{border:1px solid rgba(255,179,0,.3)}
+.card-tier{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:3px 9px;border-radius:4px;display:inline-block;margin-bottom:16px;width:fit-content}
+.tier-free{background:rgba(255,255,255,.05);color:var(--muted)}
+.tier-pro{background:rgba(255,85,0,.12);color:var(--accent);border:1px solid rgba(255,85,0,.25)}
+.tier-max{background:rgba(255,179,0,.1);color:var(--gold);border:1px solid rgba(255,179,0,.25)}
+.price{margin-bottom:6px}
+.price-num{font-size:36px;font-weight:700}
+.price-per{font-size:12px;color:var(--muted)}
+.price-free{font-size:36px;font-weight:700;color:var(--muted)}
+.card-sub{font-size:11px;color:var(--muted);margin-bottom:24px}
+.feats{list-style:none;flex:1}
+.feat{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:11px}
+.feat.off{color:var(--dim)}
+.cta{display:block;text-align:center;padding:10px;border-radius:6px;font-family:var(--font);font-size:11px;font-weight:700;letter-spacing:.04em;margin-top:20px;transition:all .12s;border:1px solid transparent}
+.cta-free{background:var(--bg);border-color:var(--border);color:var(--muted)}
+.cta-free:hover{border-color:var(--muted);color:var(--text)}
+.cta-pro{background:var(--accent);color:#000}
+.cta-pro:hover{background:var(--accent2)}
+.cta-max{background:transparent;border-color:var(--gold);color:var(--gold)}
+.cta-max:hover{background:rgba(255,179,0,.08)}
+
+.ck{width:12px;height:12px;flex-shrink:0}
+
+.how{max-width:900px;margin:0 auto;padding:80px 20px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px}
+.step{text-align:center;padding:24px 16px}
+.step-num{font-size:32px;font-weight:700;color:var(--accent);margin-bottom:8px}
+.step h3{font-size:13px;font-weight:700;margin-bottom:6px}
+.step p{font-size:11px;color:var(--muted);line-height:1.6}
+
+footer{text-align:center;padding:40px 20px;border-top:1px solid var(--border);font-size:11px;color:var(--dim)}
+
+@media(max-width:700px){
+  nav{padding:14px 16px}
+  .hero h1{font-size:26px}
+  .features,.cards-wrap,.steps,.demo-grid{grid-template-columns:1fr}
+  .demo-grid{gap:24px}
+  .nav-links{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="nav-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="#000" opacity=".9"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="#000" opacity=".9"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="#000" opacity=".9"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="#000" opacity=".5"/></svg></div>
+    <span class="nav-name">ПОЛКА</span>
+  </div>
+  <div class="nav-links">
+    <a href="#features">Возможности</a>
+    <a href="#demo">Демо</a>
+    <a href="#pricing">Тарифы</a>
+    <a href="#start">Начать</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">Chrome Extension для Wildberries</div>
+  <h1>AI-агент который <span>управляет</span> твоим магазином на WB</h1>
+  <p>Анализирует воронку, управляет рекламой, отвечает на отзывы, оптимизирует цены и контент — прямо на странице Wildberries.</p>
+  <a href="#start" class="hero-cta">Установить бесплатно <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+  <div class="hero-sub">Бесплатно · 30 запросов в день · Без регистрации</div>
+</section>
+
+<section class="section" id="features">
+  <div class="section-label">Возможности</div>
+  <div class="section-title">Не дашборд. Агент.</div>
+  <div class="section-desc">ПОЛКА не просто показывает цифры — она действует. Меняет ставки, отвечает на отзывы, генерирует SEO-контент, считает маржу.</div>
+
+  <div class="features">
+    <div class="feat-card">
+      <div class="feat-icon orange"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF5500" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <h3>Воронка продаж</h3>
+      <p>Просмотры → Корзина → Заказы → Выкупы. Видишь где теряешь деньги и почему.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon orange"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF5500" stroke-width="2" stroke-linecap="round"><polygon points="2,3 9,3 9,11 2,11"/><polyline points="9,5 13,3 13,11 9,9"/></svg></div>
+      <h3>Управление рекламой</h3>
+      <p>Ставки, бюджеты, минус-фразы. Анализ ДРР и CTR. Создание кампаний в один клик.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+      <h3>Ответы на отзывы</h3>
+      <p>Генерирует и отправляет ответы. Обрабатывает негатив. Массовая отправка.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon orange"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF5500" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#FF5500">₽</text></svg></div>
+      <h3>Цены и акции</h3>
+      <p>Анализ маржи, изменение цен, участие в акциях WB. Защита от карантина.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFB300" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+      <h3>SEO-контент</h3>
+      <p>Заголовки, описания, характеристики. Генерация и применение одной кнопкой.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="2" stroke-linecap="round"><rect x="1" y="3" width="22" height="18" rx="2"/><line x1="1" y1="9" x2="23" y2="9"/></svg></div>
+      <h3>Финансы и P&L</h3>
+      <p>Баланс, реализация, логистика, штрафы. Юнит-экономика по товарам.</p>
+    </div>
+  </div>
+</section>
+
+<section class="demo" id="demo">
+  <div class="demo-inner">
+    <div class="demo-grid">
+      <div class="demo-text">
+        <div class="section-label">Как это выглядит</div>
+        <h2>Чат-агент на каждой странице WB</h2>
+        <p>Открой Wildberries — нажми оранжевую кнопку — задай вопрос. Агент видит данные страницы и твоего кабинета.</p>
+        <ul class="demo-list">
+          <li>Работает на 13 типах страниц WB</li>
+          <li>Видит данные через WB API (продажи, остатки, реклама)</li>
+          <li>Выполняет действия — не только советует</li>
+          <li>15 типов действий через API</li>
+        </ul>
+      </div>
+      <div class="demo-mockup">
+        <div class="dm-header">
+          <div class="dm-dot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="#000" opacity=".9"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="#000" opacity=".9"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="#000" opacity=".9"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="#000" opacity=".5"/></svg></div>
+          <span class="dm-title">ПОЛКА</span>
+          <span class="dm-tag">Воронка</span>
+        </div>
+        <div class="dm-msg dm-user">Почему падают продажи?</div>
+        <div class="dm-msg dm-bot"><span>За неделю 847 просмотров (-32%), но в корзину добавили только 3.1%</span> — норма 5-15%. Проблема в главном фото или цене. Товар 117647750 — 0 заказов при 200 просмотрах.</div>
+        <div class="dm-msg dm-bot">
+          <span>Рекомендация:</span> Снизь цену на 117647750 с 2680₽ до 2400₽ — маржа останется 18%.
+          <div class="dm-action">Применить: set_price → 2400₽ со скидкой 25%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="pages" style="text-align:center">
+  <div class="section-label">13 типов страниц</div>
+  <div style="font-size:13px;color:var(--muted);margin-bottom:20px">Агент адаптируется к странице, на которой ты находишься</div>
+  <div class="pages-grid">
+    <span class="page-tag">Выдача поиска</span>
+    <span class="page-tag">Карточка товара</span>
+    <span class="page-tag">Категория</span>
+    <span class="page-tag">Реклама</span>
+    <span class="page-tag">Отзывы</span>
+    <span class="page-tag">Вопросы</span>
+    <span class="page-tag">Воронка продаж</span>
+    <span class="page-tag">Контент карточки</span>
+    <span class="page-tag">Список товаров</span>
+    <span class="page-tag">Цены и скидки</span>
+    <span class="page-tag">Поставки</span>
+    <span class="page-tag">Финансы</span>
+    <span class="page-tag">Бренд</span>
+  </div>
+</div>
+
+<section class="pricing" id="pricing">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="section-label">Тарифы</div>
+    <div class="section-title">Выбери свой тариф</div>
+  </div>
+
+  <div class="cards-wrap">
+    <div class="card">
+      <span class="card-tier tier-free">Free</span>
+      <div class="price"><span class="price-free">0 ₽</span></div>
+      <div class="card-sub">Попробуй без регистрации</div>
+      <ul class="feats">
+        <li class="feat"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Анализ выдачи и карточек</li>
+        <li class="feat"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Базовые рекомендации</li>
+        <li class="feat"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>30 запросов в день</li>
+        <li class="feat off"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#2A2A36" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Действия через API</li>
+        <li class="feat off"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#2A2A36" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>MPStats — данные рынка</li>
+      </ul>
+      <a href="#start" class="cta cta-free">Скачать бесплатно</a>
+    </div>
+
+    <div class="card featured">
+      <span class="card-tier tier-pro">Pro</span>
+      <div class="price"><span class="price-num">2 490 ₽</span><span class="price-per"> / мес</span></div>
+      <div class="card-sub">Полное управление магазином</div>
+      <ul class="feats">
+        <li class="feat"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Все 15 действий через API</li>
+        <li class="feat"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Воронка + финансы P&L</li>
+        <li class="feat"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Реклама, цены, отзывы</li>
+        <li class="feat"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>SEO-генерация контента</li>
+        <li class="feat"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>100 запросов в день</li>
+      </ul>
+      <a href="https://t.me/polka_wb" class="cta cta-pro">Купить Pro →</a>
+    </div>
+
+    <div class="card gold">
+      <span class="card-tier tier-max">Max</span>
+      <div class="price"><span class="price-num">5 990 ₽</span><span class="price-per"> / мес</span></div>
+      <div class="card-sub">Рыночные данные + глубокий анализ</div>
+      <ul class="feats">
+        <li class="feat"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#FFB300" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Всё из Pro</li>
+        <li class="feat"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#FFB300" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>MPStats — конкуренты, ниши</li>
+        <li class="feat"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#FFB300" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Sonnet AI (умнее)</li>
+        <li class="feat"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#FFB300" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Массовые операции (50 товаров)</li>
+        <li class="feat"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#FFB300" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>300 запросов в день</li>
+      </ul>
+      <a href="https://t.me/polka_wb" class="cta cta-max">Купить Max →</a>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="start">
+  <div style="text-align:center">
+    <div class="section-label">Начать за 2 минуты</div>
+    <div class="section-title">Установка</div>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Скачай расширение</h3>
+      <p>Скачай ZIP, распакуй → Chrome → chrome://extensions → "Загрузить распакованную"</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>Открой Wildberries</h3>
+      <p>Зайди на wildberries.ru или seller.wildberries.ru — увидишь оранжевую кнопку ПОЛКА</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Задай вопрос</h3>
+      <p>Нажми кнопку, спроси что угодно. Агент видит страницу и данные — ответит конкретно</p>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:40px">
+    <a href="https://github.com/podckova28-debug/polka/releases/latest" class="hero-cta">Скачать ПОЛКУ <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></a>
+    <div class="hero-sub">Бесплатно · Chrome · Без регистрации</div>
+  </div>
+</section>
+
+<footer>© 2026 ПОЛКА · AI-агент для Wildberries · <a href="https://t.me/polka_wb" style="color:var(--accent)">Telegram</a></footer>
+
+</body>
+</html>
